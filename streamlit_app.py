@@ -9,7 +9,7 @@ OPERATIONS = [
     "Pour Jug 1 -> Jug 2", "Pour Jug 2 -> Jug 1",
 ]
 
-st.set_page_config(page_title="Water Jug Problem", page_icon="💧", layout="centered")
+st.set_page_config(page_title="Water Jug Problem", page_icon="💧", layout="wide")
 
 st.markdown("""
 <style>
@@ -111,13 +111,13 @@ elif not is_possible(cap1, cap2, target):
 elif choice == "Compare all":
     rows = []
     for name, func in names.items():
-        t0 = time.time()
+        t0 = time.perf_counter()
         path, info = func(cap1, cap2, target)
         rows.append({
             "Algorithm": name,
             "Steps": None if path is None else len(path),
             "Expanded/Q-size": info,
-            "Time (s)": round(time.time() - t0, 4),
+            "Time (ms)": f"{(time.perf_counter() - t0) * 1000:.3f}",
         })
     best = min(r["Steps"] for r in rows if r["Steps"] is not None)
     for r in rows:
@@ -127,15 +127,18 @@ elif choice == "Compare all":
     st.bar_chart({"Algorithm": [r["Algorithm"] for r in rows],
                   "Steps": [r["Steps"] or 0 for r in rows]}, x="Algorithm", y="Steps")
 else:
+    t0 = time.perf_counter()
     path = names[choice](cap1, cap2, target)[0]
+    elapsed = (time.perf_counter() - t0) * 1000
     if path is None:
         st.warning(f"{choice} could not find a solution. Try BFS.")
     else:
         states = [("Start", (0, 0))] + path
-        m1, m2, m3 = st.columns(3)
+        m1, m2, m3, m4 = st.columns(4)
         m1.metric("Algorithm", choice)
         m2.metric("Steps", len(path))
         m3.metric("Target", f"{target}L")
+        m4.metric("Time", f"{elapsed:.3f} ms")
 
         step = 0
         play = False
@@ -153,14 +156,17 @@ else:
             if play:
                 time.sleep(min(1.0, 20 / len(states)))
 
-        st.subheader("🌳 State Space Graph")
-        dot, full = state_graph(path, cap1, cap2)
-        st.graphviz_chart(dot)
-        st.caption("🟠 Start · 🟢 Goal · 🔵 Solution path (numbers = step order)")
-        if not full:
-            st.caption("Too many states, so only the solution path is shown.")
-
-        st.table([
-            {"Step": i, "Operation": a, "Jug 1": f"{s[0]}L", "Jug 2": f"{s[1]}L"}
-            for i, (a, s) in enumerate(states)
-        ])
+        tree_col, table_col = st.columns(2)
+        with tree_col:
+            st.subheader("🌳 State Space Graph")
+            dot, full = state_graph(path, cap1, cap2)
+            st.graphviz_chart(dot)
+            st.caption("🟠 Start · 🟢 Goal · 🔵 Solution path (numbers = step order)")
+            if not full:
+                st.caption("Too many states, so only the solution path is shown.")
+        with table_col:
+            st.subheader("📋 Solution Steps")
+            st.table([
+                {"Step": i, "Operation": a, "Jug 1": f"{s[0]}L", "Jug 2": f"{s[1]}L"}
+                for i, (a, s) in enumerate(states)
+            ])
