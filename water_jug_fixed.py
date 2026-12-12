@@ -193,6 +193,18 @@ ALGORITHMS = {
 }
 
 
+def display_operations():
+    print("\nThe 6 Operations:")
+    print("-" * 40)
+    print("1. Fill Jug 1")
+    print("2. Fill Jug 2")
+    print("3. Empty Jug 1")
+    print("4. Empty Jug 2")
+    print("5. Pour Jug 1 -> Jug 2")
+    print("6. Pour Jug 2 -> Jug 1")
+    print("-" * 40)
+
+
 def display_solution(path, algorithm):
     print("\n=======================================")
     print("Solution using:", algorithm)
@@ -258,6 +270,8 @@ def main():
     if not is_possible(cap1, cap2, target):
         print("\nNo Solution Possible!")
         return
+
+    display_operations()
 
     print("\nChoose Algorithm:")
     print("1. BFS         (Searching)")
